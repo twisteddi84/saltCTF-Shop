@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — CTF Shop{% endblock %}
+
+{% block extra_css %}
+<style>
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-header h1 {
+    font-family: "Exo 2", sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: white;
+  }
+
+  .admin-header .badge {
+    background: rgba(255, 107, 53, 0.15);
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    color: var(--accent3);
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .stat-card.accent-blue {
+    border-color: rgba(0, 212, 255, 0.3);
+    background: rgba(0, 212, 255, 0.05);
+  }
+
+  .stat-card.accent-green {
+    border-color: rgba(0, 255, 136, 0.3);
+    background: rgba(0, 255, 136, 0.05);
+  }
+
+  .stat-card.accent-red {
+    border-color: rgba(255, 62, 62, 0.3);
+    background: rgba(255, 62, 62, 0.05);
+  }
+
+  .stat-label {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stat-value {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .stat-card.accent-blue .stat-value {
+    color: var(--accent);
+  }
+
+  .stat-card.accent-green .stat-value {
+    color: var(--accent2);
+  }
+
+  .stat-card.accent-red .stat-value {
+    color: var(--danger);
+  }
+
+  .content-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: white;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .admin-table thead {
+    background: rgba(0, 212, 255, 0.05);
+  }
+
+  .admin-table th {
+    padding: 0.75rem;
+    text-align: left;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    font-family: "Share Tech Mono", monospace;
+    font-size: 0.9rem;
+  }
+
+  .admin-table tr:hover {
+    background: rgba(0, 212, 255, 0.03);
+  }
+
+  .user-cell {
+    color: var(--accent2);
+    font-weight: 700;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .status-completed {
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--accent2);
+  }
+
+  .status-pending {
+    background: rgba(0, 212, 255, 0.1);
+    color: var(--accent);
+  }
+
+  .admin-nav {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .admin-btn {
+    background: rgba(0, 212, 255, 0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .admin-btn:hover {
+    background: rgba(0, 212, 255, 0.2);
+  }
+
+  .admin-btn.active {
+    background: var(--accent);
+    color: var(--bg);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <div>
+    <h1>⚙️ Admin Dashboard</h1>
+    <p style="color: var(--text-dim); margin-top: 0.3rem;">Painel de controlo - Modo Apenas Leitura</p>
+  </div>
+  <div class="badge">ADMIN ACCESS</div>
+</div>
+
+<div class="admin-nav">
+  <a href="{{ url_for('admin.dashboard') }}" class="admin-btn active">Dashboard</a>
+  <a href="{{ url_for('admin.manage_users') }}" class="admin-btn">Utilizadores</a>
+  <a href="{{ url_for('admin.manage_products') }}" class="admin-btn">Produtos</a>
+  <a href="{{ url_for('admin.settings') }}" class="admin-btn">Configurações</a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="dashboard-grid">
+  <div class="stat-card accent-blue">
+    <div class="stat-label">Total Users</div>
+    <div class="stat-value">{{ total_users }}</div>
+  </div>
+
+  <div class="stat-card accent-green">
+    <div class="stat-label">Total Orders</div>
+    <div class="stat-value">{{ total_orders }}</div>
+  </div>
+
+  <div class="stat-card accent-green">
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-value">€{{ "%.2f"|format(total_revenue) }}</div>
+  </div>
+
+  <div class="stat-card accent-blue">
+    <div class="stat-label">Total Products</div>
+    <div class="stat-value">{{ total_products }}</div>
+  </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="content-section">
+  <div class="section-title">📋 Últimas Encomendas</div>
+  {% if recent_orders %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>ID Encomenda</th>
+        <th>Utilizador</th>
+        <th>Total</th>
+        <th>Data</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in recent_orders %}
+      <tr>
+        <td>#{{ order.id }}</td>
+        <td class="user-cell">{{ order.user.username }}</td>
+        <td>€{{ "%.2f"|format(order.total) }}</td>
+        <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td><span class="status-badge status-completed">✓ Completa</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color: var(--text-dim); text-align: center; padding: 2rem;">Nenhuma encomenda registada</p>
+  {% endif %}
+</div>
+
+<!-- Top Users -->
+<div class="content-section">
+  <div class="section-title">👥 Utilizadores com Mais Saldo</div>
+  {% if top_users %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Utilizador</th>
+        <th>Email</th>
+        <th>Saldo</th>
+        <th>Membro Desde</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in top_users %}
+      <tr>
+        <td class="user-cell">{{ user.username }}</td>
+        <td>{{ user.email }}</td>
+        <td>€{{ "%.2f"|format(user.balance) }}</td>
+        <td>{{ user.created_at.strftime('%d/%m/%Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color: var(--text-dim); text-align: center; padding: 2rem;">Nenhum utilizador registado</p>
+  {% endif %}
+</div>
+
+<!-- System Status -->
+<div class="content-section">
+  <div class="section-title">🔧 Estado do Sistema</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+    <div>
+      <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 0.5rem;">Base de Dados</p>
+      <p style="color: var(--accent2); font-weight: 700;">✓ Operacional</p>
+    </div>
+    <div>
+      <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 0.5rem;">Servidor</p>
+      <p style="color: var(--accent2); font-weight: 700;">✓ Ativo</p>
+    </div>
+    <div>
+      <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 0.5rem;">API</p>
+      <p style="color: var(--accent2); font-weight: 700;">✓ Respondendo</p>
+    </div>
+    <div>
+      <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 0.5rem;">Cupões</p>
+      <p style="color: var(--accent2); font-weight: 700;">✓ Sistema Ativo</p>
+    </div>
+  </div>
+</div>
+
+<p style="text-align: center; color: var(--text-dim); margin-top: 2rem; font-size: 0.85rem;">
+  Dashboard em modo read-only — Funcionalidades avançadas em desenvolvimento
+</p>
+{% endblock %}

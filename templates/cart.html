@@ -1,0 +1,463 @@
+{% extends "base.html" %} {% block title %}Carrinho — CTF Shop{% endblock %} {%
+block extra_css %}
+<style>
+  .page-header {
+    margin-bottom: 2rem;
+  }
+  .page-header h1 {
+    font-family: "Exo 2", sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: white;
+  }
+  .page-header p {
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .cart-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cart-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .cart-item-icon {
+    width: 70px;
+    height: 70px;
+    background: var(--bg3);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+  .cart-item-info {
+    flex: 1;
+  }
+  .cart-item-name {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    color: white;
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+  }
+  .cart-item-unit {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-family: "Share Tech Mono", monospace;
+  }
+  .cart-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .qty-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .qty-mini {
+    width: 55px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: white;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .qty-mini:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .btn-mini {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .btn-mini-ok {
+    background: rgba(0, 212, 255, 0.15);
+    color: var(--accent);
+  }
+  .btn-mini-ok:hover {
+    background: rgba(0, 212, 255, 0.25);
+  }
+  .btn-mini-del {
+    background: rgba(255, 62, 62, 0.1);
+    color: var(--danger);
+  }
+  .btn-mini-del:hover {
+    background: rgba(255, 62, 62, 0.2);
+  }
+
+  .cart-item-price {
+    font-family: "Share Tech Mono", monospace;
+    color: var(--accent2);
+    font-size: 1.2rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* SUMMARY */
+  .cart-summary {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    position: sticky;
+    top: 80px;
+  }
+  .summary-title {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: white;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+  .summary-row span:first-child {
+    color: var(--text-dim);
+  }
+  .summary-row span:last-child {
+    color: var(--text);
+    font-family: "Share Tech Mono", monospace;
+  }
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    margin-top: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .summary-total span:first-child {
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .summary-total span:last-child {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 1.4rem;
+    color: var(--accent2);
+    font-weight: 700;
+  }
+
+  .balance-row {
+    background: var(--bg3);
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 0.85rem;
+  }
+  .balance-label {
+    color: var(--text-dim);
+    margin-bottom: 0.3rem;
+  }
+  .balance-val {
+    color: var(--accent2);
+    font-size: 1.1rem;
+  }
+  .balance-after {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
+
+  .btn-checkout {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--accent2);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-checkout:hover {
+    background: #00e67a;
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
+  }
+  .btn-checkout:disabled {
+    background: var(--bg3);
+    color: var(--text-dim);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .empty-cart {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .empty-cart .icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+  .empty-cart h2 {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.5rem;
+  }
+  .empty-cart p {
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+  }
+
+  /* COUPON */
+  .coupon-box {
+    margin-bottom: 1.2rem;
+  }
+
+  .coupon-form {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .coupon-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: white;
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    font-family: "Share Tech Mono", monospace;
+    font-size: 0.85rem;
+  }
+
+  .coupon-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .coupon-btn {
+    background: rgba(0, 212, 255, 0.15);
+    color: var(--accent);
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 0.8rem;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+
+  .coupon-btn:hover {
+    background: rgba(0, 212, 255, 0.25);
+  }
+
+  .coupon-btn:disabled {
+    background: rgba(0, 212, 255, 0.08);
+    color: var(--text-dim);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .coupon-applied {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--accent2);
+  }
+  .coupon-remove {
+    margin-left: 0.5rem;
+    background: rgba(255, 62, 62, 0.1);
+    color: var(--danger);
+    border: 1px solid rgba(255, 62, 62, 0.3);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    font-family: "Share Tech Mono", monospace;
+  }
+
+  .coupon-remove:hover {
+    background: rgba(255, 62, 62, 0.2);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="page-header">
+  <h1>🛒 O Teu Carrinho</h1>
+  <p>{{ items|length }} {{ 'item' if items|length == 1 else 'itens' }}</p>
+</div>
+
+{% if items %}
+<div class="cart-layout">
+  <div class="cart-items">
+    {% for item in items %}
+    <div class="cart-item">
+      <div class="cart-item-icon">
+        {{
+        {'rubber_ducky.png':'🦆','flipper.png':'🐬','kali_usb.png':'🐉','hackrf.png':'📡','course_web.png':'💻','lockpick.png':'🔓','pineapple.png':'📶','hoodie.png':'👕'}.get(item.product.image,
+        '📦') }}
+      </div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">{{ item.product.name }}</div>
+        <div class="cart-item-unit">
+          €{{ "%.2f"|format(item.product.price) }} / unidade
+        </div>
+        <div class="cart-item-controls">
+          <form
+            action="{{ url_for('cart.update_cart', item_id=item.id) }}"
+            method="post"
+            class="qty-form"
+          >
+            <input
+              type="number"
+              name="quantity"
+              value="{{ item.quantity }}"
+              min="1"
+              max="{{ item.product.stock }}"
+              class="qty-mini"
+            />
+            <button type="submit" class="btn-mini btn-mini-ok">
+              Actualizar
+            </button>
+          </form>
+          <form
+            action="{{ url_for('cart.remove_from_cart', item_id=item.id) }}"
+            method="post"
+          >
+            <button type="submit" class="btn-mini btn-mini-del">Remover</button>
+          </form>
+        </div>
+      </div>
+      <div class="cart-item-price">
+        €{{ "%.2f"|format(item.product.price * item.quantity) }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="cart-summary">
+    <div class="summary-title">Resumo da Encomenda</div>
+    {% for item in items %}
+    <div class="summary-row">
+      <span>{{ item.product.name }} × {{ item.quantity }}</span>
+      <span>€{{ "%.2f"|format(item.product.price * item.quantity) }}</span>
+    </div>
+    {% endfor %}
+    <div class="coupon-box">
+      <form
+        action="{{ url_for('cart.apply_coupon') }}"
+        method="post"
+        class="coupon-form"
+        onsubmit="this.querySelector('.coupon-btn').disabled = true; this.querySelector('.coupon-btn').textContent = '⏳ Processando...'"
+      >
+        <input
+          type="text"
+          name="coupon"
+          placeholder="Código de desconto"
+          class="coupon-input"
+          required
+        />
+        <button type="submit" class="coupon-btn">Aplicar</button>
+      </form>
+
+      {% if current_user.applied_coupons %}
+      <div class="coupon-applied">
+        Cupão aplicado:
+        {% for uc in current_user.applied_coupons %}
+        <div style="margin-top: 0.5rem; padding: 0.5rem; background: rgba(0, 212, 255, 0.1); border-radius: 4px;">
+          <strong>{{ uc.coupon.code }}</strong> - Desconto: €{{ "%.2f"|format(uc.coupon.discount) }}
+        </div>
+        {% endfor %}
+
+        <form
+          action="{{ url_for('cart.remove_coupon') }}"
+          method="post"
+          style="margin-top: 0.5rem"
+        >
+          <button type="submit" class="coupon-remove">✕ Remover</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    <div class="summary-total">
+      <span>Total</span>
+      <span>€{{ "%.2f"|format(total) }}</span>
+    </div>
+    <div class="balance-row">
+      <div class="balance-label">O teu saldo</div>
+      <div class="balance-val">€{{ "%.2f"|format(current_user.balance) }}</div>
+      {% set after = current_user.balance - total %}
+      <div class="balance-after">
+        Após compra:
+        <span
+          style="color: {% if after >= 0 %}var(--accent2){% else %}var(--danger){% endif %}"
+        >
+          €{{ "%.2f"|format(after) }}
+        </span>
+      </div>
+    </div>
+    <form action="{{ url_for('cart.checkout') }}" method="post">
+      <button
+        type="submit"
+        class="btn-checkout"
+        {%
+        if
+        current_user.balance
+        <
+        total
+        %}disabled{%
+        endif
+        %}
+      >
+        {% if current_user.balance < total %} Saldo Insuficiente {% else %} ✓
+        Finalizar Compra {% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+{% else %}
+<div class="empty-cart">
+  <div class="icon">🛒</div>
+  <h2>O teu carrinho está vazio</h2>
+  <p>Adiciona alguns produtos para começar.</p>
+  <a href="{{ url_for('shop.index') }}" class="btn btn-primary">Ver Produtos</a>
+</div>
+{% endif %} {% endblock %}

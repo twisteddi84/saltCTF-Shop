@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  ctf-shop:
+    build: .
+    container_name: ctf-shop
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=super-secret-ctf-key-change-me
+    volumes:
+      - .:/app
+      - shop_data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  shop_data:

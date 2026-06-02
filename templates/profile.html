@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Perfil — CTF Shop{% endblock %}
+{% block extra_css %}
+<style>
+.profile-grid {
+    display: grid; grid-template-columns: 300px 1fr;
+    gap: 2rem; align-items: start;
+}
+@media (max-width: 768px) { .profile-grid { grid-template-columns: 1fr; } }
+
+.profile-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 2rem; text-align: center;
+}
+.profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--bg3); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 1rem;
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+}
+.profile-name {
+    font-family: 'Share Tech Mono', monospace; color: var(--accent);
+    font-size: 1.2rem; margin-bottom: 0.3rem;
+}
+.profile-email { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1.5rem; }
+
+.balance-display {
+    background: var(--bg3); border-radius: 8px; padding: 1.2rem;
+    margin-bottom: 1rem;
+}
+.balance-label { color: var(--text-dim); font-size: 0.75rem; letter-spacing: 2px; margin-bottom: 0.4rem; font-family: 'Share Tech Mono', monospace; }
+.balance-amount {
+    font-family: 'Share Tech Mono', monospace; font-size: 2rem;
+    color: var(--accent2); font-weight: 700;
+}
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+.stat-card {
+    background: var(--bg3); border-radius: 6px; padding: 0.75rem; text-align: center;
+}
+.stat-card .num { font-family: 'Share Tech Mono', monospace; color: var(--accent); font-size: 1.2rem; }
+.stat-card .lbl { color: var(--text-dim); font-size: 0.7rem; margin-top: 0.2rem; }
+
+/* ORDERS */
+.orders-section { }
+.section-title {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.4rem;
+    color: white; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;
+}
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.order-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 1rem; overflow: hidden;
+}
+.order-header {
+    padding: 1rem 1.2rem; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+}
+.order-id { font-family: 'Share Tech Mono', monospace; color: var(--accent); font-size: 0.85rem; }
+.order-date { color: var(--text-dim); font-size: 0.8rem; }
+.order-total { font-family: 'Share Tech Mono', monospace; color: var(--accent2); font-weight: 700; }
+.order-items { padding: 1rem 1.2rem; }
+.order-item-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.9rem;
+}
+.order-item-row:last-child { border-bottom: none; }
+.order-item-row span:last-child { font-family: 'Share Tech Mono', monospace; color: var(--text-dim); }
+
+.no-orders {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 3rem; text-align: center;
+    color: var(--text-dim);
+}
+.no-orders a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+.badge-admin {
+    background: rgba(255,107,53,0.15); border: 1px solid rgba(255,107,53,0.4);
+    color: var(--accent3); font-size: 0.7rem; padding: 2px 8px; border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace; letter-spacing: 1px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-grid">
+    <div>
+        <div class="profile-card">
+            <div class="profile-avatar">👾</div>
+            <div class="profile-name">{{ current_user.username }}</div>
+            <div class="profile-email">{{ current_user.email }}</div>
+            {% if current_user.is_admin %}
+                <span class="badge-admin">ADMIN</span>
+            {% endif %}
+
+            <div class="balance-display" style="margin-top: 1rem;">
+                <div class="balance-label">SALDO DISPONÍVEL</div>
+                <div class="balance-amount">€{{ "%.2f"|format(current_user.balance) }}</div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="num">{{ orders|length }}</div>
+                    <div class="lbl">Encomendas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="num">
+                        {% if orders %}
+                            €{{ "%.0f"|format(orders|map(attribute='total')|sum) }}
+                        {% else %}
+                            €0
+                        {% endif %}
+                    </div>
+                    <div class="lbl">Total Gasto</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="orders-section">
+        <div class="section-title">📦 Histórico de Encomendas</div>
+        {% if orders %}
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-header">
+                    <div>
+                        <div class="order-id">
+                            {% if order.flag %}
+                                🚩 {{ order.flag }}
+                            {% else %}
+                                #ORD-{{ "%04d"|format(order.id) }}
+                            {% endif %}
+                        </div>
+                        <div class="order-date">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+                    </div>
+                    <div class="order-total">€{{ "%.2f"|format(order.total) }}</div>
+                </div>
+                <div class="order-items">
+                    {% for item in order.items %}
+                    <div class="order-item-row">
+                        <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                        <span>€{{ "%.2f"|format(item.product_price * item.quantity) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-orders">
+                <p style="font-size: 2rem; margin-bottom: 0.75rem;">📦</p>
+                <p>Ainda não fizeste nenhuma encomenda.</p>
+                <p style="margin-top: 0.5rem;"><a href="{{ url_for('shop.index') }}">Explorar produtos →</a></p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

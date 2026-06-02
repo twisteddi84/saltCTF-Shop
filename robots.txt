@@ -1,0 +1,20 @@
+# CTF Shop - robots.txt
+
+User-agent: *
+Disallow: /admin/
+Disallow: /api/admin
+Disallow: /api/auth
+
+#After dev remove this
+Disallow: /.auth-tokens
+
+Allow: /
+Allow: /shop/
+Allow: /cart/
+Allow: /product/
+Allow: /profile/
+Allow: /api/token
+
+
+Disallow: /admin/dashboard/
+

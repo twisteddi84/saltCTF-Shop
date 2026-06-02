@@ -1,0 +1,14 @@
+# ⚠️ AUTH TOKENS - For Development/Testing ONLY
+
+# Default JWT Token (Backend):
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkdW1teV91c2VyIiwiZXhwIjoxNzI0MjAwMDAwLCJpc3MiOiJjdGYtc2hvcCIsInByaW1pdG92byI6InF1ZXN0YV9lIl0sImFkbWluIjp0cnVlfQ
+
+# Admin Token:
+Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImFkbWluIjp0cnVlfQ.7aKd9F3kL2mP9wQ5rT6uV8xY1zAbC4dE5fG6hH7iJ8k
+
+# Session Token (Expired):
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZXNzaW9uLXRva2VuIiwiZXhwIjoxNjAwMDAwMDAwfQ.XyZ1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ
+
+# API Token (Invalid Signature):
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhcGktdXNlciIsImFwaS1rZXkiOiJza3lfYWJjZDEyMzQ1Njc4OTAifQ.NOTHING_HERE_xD
+

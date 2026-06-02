@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CTF Shop{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e14;
+            --bg2: #0f1520;
+            --bg3: #141d2b;
+            --border: #1e2d40;
+            --accent: #00d4ff;
+            --accent2: #00ff88;
+            --accent3: #ff6b35;
+            --text: #c9d3e0;
+            --text-dim: #5a7a9a;
+            --danger: #ff3e3e;
+            --card-bg: #111827;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Exo 2', sans-serif;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,255,136,0.03) 0%, transparent 50%);
+        }
+        /* NAVBAR */
+        nav {
+            background: rgba(10,14,20,0.95);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 100;
+            padding: 0 2rem;
+        }
+        .nav-inner {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 64px;
+        }
+        .logo {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.3rem; color: var(--accent);
+            text-decoration: none; letter-spacing: 2px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .logo span { color: var(--accent2); }
+        .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links a {
+            color: var(--text-dim); text-decoration: none;
+            padding: 0.4rem 0.9rem; border-radius: 4px;
+            font-family: 'Rajdhani', sans-serif; font-weight: 600;
+            font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover { color: var(--accent); background: rgba(0,212,255,0.08); }
+        .nav-cart {
+            background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3);
+            color: var(--accent) !important; border-radius: 6px !important;
+            position: relative;
+        }
+        .nav-cart:hover { background: rgba(0,212,255,0.2) !important; }
+        .cart-badge {
+            position: absolute; top: -6px; right: -6px;
+            background: var(--accent3); color: white;
+            border-radius: 50%; width: 18px; height: 18px;
+            font-size: 0.65rem; display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+        }
+        .balance-pill {
+            background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3);
+            color: var(--accent2); padding: 0.3rem 0.8rem;
+            border-radius: 20px; font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+        }
+        .btn-logout {
+            background: rgba(255,62,62,0.1); border: 1px solid rgba(255,62,62,0.3);
+            color: var(--danger) !important;
+        }
+        .btn-logout:hover { background: rgba(255,62,62,0.2) !important; }
+
+        /* FLASH MESSAGES */
+        .flashes { max-width: 1400px; margin: 1rem auto; padding: 0 2rem; }
+        .flash {
+            padding: 0.8rem 1.2rem; border-radius: 6px;
+            margin-bottom: 0.5rem; font-family: 'Rajdhani', sans-serif; font-weight: 600;
+            border-left: 3px solid;
+        }
+        .flash.success { background: rgba(0,255,136,0.08); border-color: var(--accent2); color: var(--accent2); }
+        .flash.error { background: rgba(255,62,62,0.08); border-color: var(--danger); color: var(--danger); }
+
+        /* MAIN */
+        main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 0.6rem 1.4rem; border-radius: 6px; border: none;
+            cursor: pointer; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+            font-size: 0.95rem; letter-spacing: 1px; text-transform: uppercase;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--accent); color: #000;
+        }
+        .btn-primary:hover { background: #00b8e0; box-shadow: 0 0 20px rgba(0,212,255,0.4); }
+        .btn-success {
+            background: var(--accent2); color: #000;
+        }
+        .btn-success:hover { background: #00e67a; box-shadow: 0 0 20px rgba(0,255,136,0.4); }
+        .btn-danger {
+            background: transparent; color: var(--danger);
+            border: 1px solid rgba(255,62,62,0.4);
+        }
+        .btn-danger:hover { background: rgba(255,62,62,0.1); }
+        .btn-outline {
+            background: transparent; color: var(--accent);
+            border: 1px solid rgba(0,212,255,0.4);
+        }
+        .btn-outline:hover { background: rgba(0,212,255,0.08); }
+
+        /* FOOTER */
+        footer {
+            margin-top: 4rem; border-top: 1px solid var(--border);
+            padding: 2rem; text-align: center;
+            color: var(--text-dim); font-family: 'Share Tech Mono', monospace; font-size: 0.8rem;
+        }
+        footer span { color: var(--accent); }
+
+        /* SCAN LINE EFFECT */
+        body::after {
+            content: '';
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0,212,255,0.01) 2px, rgba(0,212,255,0.01) 4px
+            );
+            pointer-events: none; z-index: 9999;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav>
+    <div class="nav-inner">
+        <a href="{{ url_for('shop.index') }}" class="logo">
+            🚩 CTF<span>Shop</span>
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('shop.index') }}">Loja</a>
+            {% if current_user.is_authenticated %}
+                <span class="balance-pill">€{{ "%.2f"|format(current_user.balance) }}</span>
+                <a href="{{ url_for('shop.profile') }}">{{ current_user.username }}</a>
+                <a href="{{ url_for('cart.view_cart') }}" class="nav-cart">
+                    🛒 Carrinho
+                    {% set cart_count = namespace(total=0) %}
+                    {% for item in current_user.cart_items %}
+                        {% set cart_count.total = cart_count.total + item.quantity %}
+                    {% endfor %}
+                    {% if cart_count.total > 0 %}
+                        <span class="cart-badge">{{ cart_count.total }}</span>
+                    {% endif %}
+                </a>
+                <form action="{{ url_for('auth.logout') }}" method="get" style="display:inline">
+                    <button type="submit" class="btn btn-danger btn-logout" style="padding: 0.4rem 0.9rem; font-size:0.85rem;">Sair</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}" class="nav-cart">Registar</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flashes">
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+    <p>⚡ <span>CTF Shop</span> — Ferramentas para os melhores hackers &nbsp;|&nbsp; 🚩 Good luck, have fun</p>
+</footer>
+</body>
+</html>

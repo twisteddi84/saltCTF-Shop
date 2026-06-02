@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — CTF Shop{% endblock %}
+{% block extra_css %}
+<style>
+.breadcrumb {
+    font-family: 'Share Tech Mono', monospace; font-size: 0.8rem;
+    color: var(--text-dim); margin-bottom: 2rem;
+}
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.product-layout {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 3rem; align-items: start;
+}
+@media (max-width: 768px) { .product-layout { grid-template-columns: 1fr; } }
+
+.product-visual {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8rem; position: relative; overflow: hidden;
+}
+.product-visual::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at center, rgba(0,212,255,0.08) 0%, transparent 70%);
+}
+
+.product-info { }
+.product-cat-tag {
+    font-family: 'Share Tech Mono', monospace; color: var(--accent);
+    font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+.product-title {
+    font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: 2rem;
+    color: white; line-height: 1.2; margin-bottom: 1rem;
+}
+.product-price-big {
+    font-family: 'Share Tech Mono', monospace; font-size: 2.5rem;
+    color: var(--accent2); margin-bottom: 1.5rem;
+}
+.product-desc-full {
+    color: var(--text); line-height: 1.8; margin-bottom: 2rem;
+    border-left: 2px solid var(--border); padding-left: 1rem;
+}
+.stock-info {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-bottom: 1.5rem; font-family: 'Share Tech Mono', monospace; font-size: 0.85rem;
+}
+.stock-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+}
+.stock-dot.ok { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+.stock-dot.low { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+.stock-dot.out { background: var(--danger); }
+
+.add-form { display: flex; gap: 0.75rem; align-items: center; }
+.qty-input {
+    width: 70px; background: var(--bg3); border: 1px solid var(--border);
+    color: white; padding: 0.6rem 0.75rem; border-radius: 6px;
+    font-family: 'Share Tech Mono', monospace; font-size: 1rem; text-align: center;
+}
+.qty-input:focus { outline: none; border-color: var(--accent); }
+
+.product-meta {
+    margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 0.5rem;
+}
+.meta-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.85rem; color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+}
+.meta-row span:first-child { color: var(--text-dim); width: 100px; }
+.meta-row span:last-child { color: var(--text); }
+
+.login-prompt {
+    background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 8px; padding: 1.5rem; text-align: center;
+    color: var(--text-dim);
+}
+.login-prompt a { color: var(--accent); text-decoration: none; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('shop.index') }}">Loja</a> / {{ product.category }} / {{ product.name }}
+</div>
+
+<div class="product-layout">
+    <div class="product-visual">
+        {{ {'rubber_ducky.png':'🦆','flipper.png':'🐬','kali_usb.png':'🐉','hackrf.png':'📡','course_web.png':'💻','lockpick.png':'🔓','pineapple.png':'📶','hoodie.png':'👕'}.get(product.image, '📦') }}
+    </div>
+
+    <div class="product-info">
+        <div class="product-cat-tag">{{ product.category }}</div>
+        <h1 class="product-title">{{ product.name }}</h1>
+        <div class="product-price-big">€{{ "%.2f"|format(product.price) }}</div>
+
+        <div class="stock-info">
+            {% if product.stock == 0 %}
+                <div class="stock-dot out"></div>
+                <span style="color: var(--danger)">Esgotado</span>
+            {% elif product.stock <= 5 %}
+                <div class="stock-dot low"></div>
+                <span style="color: var(--accent3)">Últimas {{ product.stock }} unidades!</span>
+            {% else %}
+                <div class="stock-dot ok"></div>
+                <span style="color: var(--accent2)">Em stock ({{ product.stock }} unidades)</span>
+            {% endif %}
+        </div>
+
+        <p class="product-desc-full">{{ product.description }}</p>
+
+        {% if current_user.is_authenticated %}
+            {% if product.stock > 0 %}
+            <form action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" method="post" class="add-form">
+                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-input">
+                <button type="submit" class="btn btn-primary">🛒 Adicionar ao Carrinho</button>
+            </form>
+            {% else %}
+            <button class="btn btn-danger" disabled>Esgotado</button>
+            {% endif %}
+        {% else %}
+        <div class="login-prompt">
+            <a href="{{ url_for('auth.login') }}">Faz login</a> ou
+            <a href="{{ url_for('auth.register') }}">regista-te</a>
+            para comprar este produto.
+        </div>
+        {% endif %}
+
+        <div class="product-meta">
+            <div class="meta-row">
+                <span>Categoria</span><span>{{ product.category }}</span>
+            </div>
+            <div class="meta-row">
+                <span>Preço</span><span>€{{ "%.2f"|format(product.price) }}</span>
+            </div>
+            <div class="meta-row">
+                <span>Stock</span><span>{{ product.stock }} unidades</span>
+            </div>
+            {% if current_user.is_authenticated %}
+            <div class="meta-row">
+                <span>Teu saldo</span>
+                <span style="color: {% if current_user.balance >= product.price %}var(--accent2){% else %}var(--danger){% endif %}">
+                    €{{ "%.2f"|format(current_user.balance) }}
+                    {% if current_user.balance < product.price %} (insuficiente){% endif %}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

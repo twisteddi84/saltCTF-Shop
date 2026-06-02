@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Registar — CTF Shop{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap {
+    min-height: calc(100vh - 200px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 0;
+}
+.auth-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 420px;
+}
+.auth-logo { text-align: center; margin-bottom: 2rem; }
+.auth-logo .icon { font-size: 3rem; margin-bottom: 0.5rem; }
+.auth-logo h1 { font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: 1.8rem; color: white; }
+.auth-logo p { color: var(--text-dim); font-size: 0.9rem; margin-top: 0.3rem; }
+
+.form-group { margin-bottom: 1.2rem; }
+.form-group label {
+    display: block; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 0.85rem; letter-spacing: 1px; color: var(--text-dim);
+    text-transform: uppercase; margin-bottom: 0.4rem;
+}
+.form-group input {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    color: white; padding: 0.75rem 1rem; border-radius: 6px;
+    font-family: 'Share Tech Mono', monospace; font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+.form-group input:focus { outline: none; border-color: var(--accent2); }
+.form-group input::placeholder { color: var(--text-dim); }
+
+.btn-auth {
+    width: 100%; padding: 0.85rem; background: var(--accent2); color: #000;
+    border: none; border-radius: 8px; font-family: 'Rajdhani', sans-serif;
+    font-weight: 700; font-size: 1.05rem; letter-spacing: 1px; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase; margin-top: 0.5rem;
+}
+.btn-auth:hover { background: #00e67a; box-shadow: 0 0 20px rgba(0,255,136,0.4); }
+
+.auth-footer { text-align: center; margin-top: 1.5rem; color: var(--text-dim); font-size: 0.9rem; }
+.auth-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+.bonus-banner {
+    background: rgba(0,255,136,0.06); border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; text-align: center;
+}
+.bonus-banner .amount {
+    font-family: 'Share Tech Mono', monospace; font-size: 1.8rem; color: var(--accent2); font-weight: 700;
+}
+.bonus-banner p { color: var(--text-dim); font-size: 0.85rem; margin-top: 0.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="icon">🚩</div>
+            <h1>Criar Conta</h1>
+            <p>Junta-te à comunidade CTF Shop</p>
+        </div>
+
+        <div class="bonus-banner">
+            <div class="amount">€5.00</div>
+            <p>Saldo de boas-vindas para novas contas!</p>
+        </div>
+
+        <form method="post">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="h4x0r_name" required autofocus>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="hacker@proton.me" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required minlength="6">
+            </div>
+            <button type="submit" class="btn-auth">✓ Criar Conta</button>
+        </form>
+
+        <hr class="divider">
+        <div class="auth-footer">
+            Já tens conta?
+            <a href="{{ url_for('auth.login') }}">Fazer login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
